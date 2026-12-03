@@ -487,6 +487,7 @@ async function guardarEdicionCita() {
 
 function handleLogout() {
   auth.logout()
+  toast.info('Sesión cerrada.')
   router.push('/login')
 }
 </script>

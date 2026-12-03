@@ -624,12 +624,13 @@ async function inactivarCliente(uid, nombre) {
     })
     if (res.ok) {
       clientes.value = clientes.value.filter(c => c.id !== uid)
+      toast.success('Cliente inactivado exitosamente.')
     } else {
-      alert('No se pudo inactivar al cliente.')
+      toast.error('No se pudo inactivar al cliente.')
     }
   } catch (e) {
     console.error(e)
-    alert('Error de conexión al intentar inactivar al cliente.')
+    toast.error('Error de conexión al intentar inactivar al cliente.')
   }
 }
 
@@ -660,7 +661,7 @@ function abrirModalServicio(serv = null) {
 
 async function guardarServicio() {
   const { nombre, categoria, precio, duracion } = modalServicio.form
-  if (!nombre || !categoria || !precio || !duracion) { alert('Completa los campos obligatorios'); return }
+  if (!nombre || !categoria || !precio || !duracion) { toast.error('Completa los campos obligatorios.'); return }
 
   const url = modalServicio.editando
     ? `${API_BASE_URL}/servicios/${modalServicio.editId}`
@@ -673,12 +674,13 @@ async function guardarServicio() {
       headers: { 'Content-Type': 'application/json', ...auth.authHeaders() },
       body: JSON.stringify(modalServicio.form),
     })
-    if (!res.ok) { alert('Error al guardar el servicio'); return }
+    if (!res.ok) { toast.error('Error al guardar el servicio.'); return }
     await cargarServicios()
+    toast.success(modalServicio.editando ? 'Servicio actualizado exitosamente.' : 'Servicio creado exitosamente.')
     modalServicio.open = false
   } catch (e) {
     console.error(e)
-    alert('Error al guardar el servicio')
+    toast.error('Error al guardar el servicio.')
   }
 }
 
@@ -689,11 +691,12 @@ async function eliminarServicio(id) {
       method: 'DELETE',
       headers: auth.authHeaders(),
     })
-    if (!res.ok) { alert('Error al eliminar el servicio'); return }
+    if (!res.ok) { toast.error('Error al eliminar el servicio.'); return }
     servicios.value = servicios.value.filter(s => s.id !== id)
+    toast.success('Servicio eliminado exitosamente.')
   } catch (e) {
     console.error(e)
-    alert('Error al eliminar el servicio')
+    toast.error('Error al eliminar el servicio.')
   }
 }
 
@@ -710,6 +713,7 @@ async function openClienteModal(uid) {
     }
   } catch (e) {
     console.error(e)
+    toast.error('Error de conexión al cargar detalles del cliente.')
   } finally {
     loadingCliente.value = false
   }
@@ -771,6 +775,7 @@ async function submitEdit() {
 
 function handleLogout() {
   auth.logout()
+  toast.info('Sesión cerrada.')
   router.push('/login')
 }
 </script>

@@ -506,6 +506,7 @@ async function submitForm() {
   })
   if (result.ok) {
     showSuccess.value = true
+    toast.success('Cita agendada exitosamente.')
   } else {
     toast.error(result.error || 'Error en la solicitud.')
   }

@@ -5,17 +5,15 @@ import AgendarView from '../views/AgendarView.vue'
 import { useAuthStore } from '../stores/auth'
 import { useCitasStore } from '../stores/citas'
 vi.mock('vue-router', () => ({ useRoute: () => ({ query: {}, params: {} }), useRouter: () => ({ push: vi.fn(), replace: vi.fn() }) }))
-const response = data => ({ ok: true, json: async () => data })
-let w, citas
-async function setup() {
-  const pinia = createPinia(); setActivePinia(pinia)
-  const auth = useAuthStore(); auth.user = { id: 1, nombre: 'Cliente', name: 'Cliente', role: 'cliente', phone: '3000000000' }; auth.token = 'token'
-  citas = useCitasStore(); citas.agregarCita = vi.fn().mockResolvedValue({ ok: true }); citas.loading = false
-  fetch.mockResolvedValueOnce(response([{ id_mecanico: 4, nombre: 'Mario', especialidad: 'Mecánica General' }]))
-    .mockResolvedValueOnce(response([{ id: 1, nombre: 'Cambio de Aceite', categoria: 'Mantenimiento', precio: 80000, duracion: '45 min', descripcion: 'Cambio de aceite' }]))
-    .mockResolvedValueOnce(response({ vehiculos: [] }))
-  w = mount(AgendarView, { global: { plugins: [pinia], stubs: { 'router-link': { template: '<a><slot /></a>' } } } })
-  await flushPromises()
+const futureDate = () => {
+  const date = new Date()
+  date.setDate(date.getDate() + 1)
+
+  const year = date.getFullYear()
+  const month = String(date.getMonth() + 1).padStart(2, '0')
+  const day = String(date.getDate()).padStart(2, '0')
+
+  return `${year}-${month}-${day}`
 }
 const next = () => w.find('.step-actions button.btn-primary').trigger('click')
 async function chooseServiceAndVehicle() {
@@ -30,13 +28,13 @@ async function chooseServiceAndVehicle() {
 async function completeSchedule() {
   await chooseServiceAndVehicle()
   fetch.mockResolvedValueOnce(response(['09:00', '10:00']))
-  await w.get('input[type="date"]').setValue('2026-12-02')
-  await flushPromises()
-  await w.get('select').setValue('09:00')
-  const name = w.find('input[placeholder="Nombre completo"]')
-  if (name.exists()) await name.setValue('Cliente')
-  await next()
-}
+const fecha = futureDate()
+await w.get('input[type="date"]').setValue(fecha)
+await flushPromises()
+
+expect(fetch.mock.calls.some(([url]) =>
+  String(url).includes(`/citas/disponibilidad?fecha=${fecha}`)
+)).toBe(true)
 beforeEach(() => {
   vi.restoreAllMocks(); vi.stubGlobal('fetch', vi.fn())
   vi.stubGlobal('IntersectionObserver', class { observe() {} disconnect() {} })
@@ -56,8 +54,8 @@ describe('RF07 - Agendar citas', () => {
   it('RF07-03 consulta horarios disponibles al seleccionar fecha', async () => {
     await setup(); await chooseServiceAndVehicle()
     fetch.mockResolvedValueOnce(response(['09:00', '10:00']))
-    await w.get('input[type="date"]').setValue('2026-12-02'); await flushPromises()
-    expect(fetch.mock.calls.some(([url]) => String(url).includes('/citas/disponibilidad?fecha=2026-12-02'))).toBe(true)
+    await w.get('input[type="date"]').setValue('2026-12-04'); await flushPromises()
+    expect(fetch.mock.calls.some(([url]) => String(url).includes('/citas/disponibilidad?fecha=2026-12-04'))).toBe(true)
     expect(w.get('select').text()).toContain('09:00')
   })
   it('RF07-04 envía la solicitud de cita mediante el store', async () => {
