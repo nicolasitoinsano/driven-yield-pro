@@ -1,7 +1,9 @@
 /**
  * URL base para las peticiones a la API del backend.
  */
-export const API_BASE_URL = (import.meta.env.VITE_API_URL || 'https://localhost:8000/api').replace(/\/$/, '')
+export const API_BASE_URL = (
+  import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000/api'
+).replace(/\/$/, '')
 
 /**
  * Parsea la respuesta HTTP recibida y lanza un error descriptivo si el estatus no es OK.
