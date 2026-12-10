@@ -258,9 +258,11 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue'
 import { useAuthStore } from '../stores/auth'
+import { useToast } from '../stores/toast'
 import { API_BASE_URL } from '../config/api'
 
 const auth    = useAuthStore()
+const toast   = useToast()
 const isAdmin = computed(() => auth.user?.role === 'admin')
 const token   = computed(() => auth.token)
 const API     = API_BASE_URL
@@ -315,6 +317,7 @@ async function cargarMecanicos() {
     mecanicos.value = d.mecanicos || []
   } catch {
     error.value = 'No se pudo conectar con el servidor.'
+    toast.error(error.value)
   } finally {
     loading.value = false
   }
@@ -357,11 +360,18 @@ async function guardarMecanico() {
     const id  = editando.value ? mecanicoDetalle.value.id : null
     const url = id ? `${API}/mecanicos/${id}` : `${API}/mecanicos`
     const r   = await fetch(url, { method: id ? 'PUT' : 'POST', headers: headers(), body: JSON.stringify(form.value) })
-    if (!r.ok) { const e = await r.json(); formError.value = e.detail || 'Error al guardar'; return }
+    if (!r.ok) {
+      const e = await r.json()
+      formError.value = e.detail || 'Error al guardar'
+      toast.error(formError.value)
+      return
+    }
+    toast.success(editando.value ? 'Mecánico actualizado exitosamente.' : 'Mecánico registrado exitosamente.')
     modalForm.value = false
     await cargarMecanicos()
   } catch {
     formError.value = 'Error de conexión'
+    toast.error(formError.value)
   } finally {
     guardando.value = false
   }
@@ -372,11 +382,16 @@ function confirmarEliminar(m) { mecanicoAEliminar.value = m }
 async function eliminarMecanico() {
   eliminando.value = true
   try {
-    await fetch(`${API}/mecanicos/${mecanicoAEliminar.value.id}`, { method: 'DELETE', headers: headers() })
+    const r = await fetch(`${API}/mecanicos/${mecanicoAEliminar.value.id}`, { method: 'DELETE', headers: headers() })
+    if (!r.ok) {
+      toast.error('Error al eliminar el mecánico.')
+      return
+    }
+    toast.success('Mecánico eliminado exitosamente.')
     mecanicoAEliminar.value = null
     await cargarMecanicos()
   } catch {
-    alert('Error al eliminar')
+    toast.error('Error al eliminar el mecánico.')
   } finally {
     eliminando.value = false
   }

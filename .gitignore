@@ -4,6 +4,8 @@ backend/venv/
 .venv/
 
 # Variables de entorno (credenciales)
+.env
+backend/.env
 
 # Python
 __pycache__/
@@ -26,8 +28,8 @@ Thumbs.db
 
 # Repo anidado (copia accidental)
 driven-yield-pro/
+
 # Temporales adicionales
 *.log
 *.tmp
 .cache/
-

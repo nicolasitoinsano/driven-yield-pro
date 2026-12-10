@@ -1,0 +1,4 @@
+# Solo para ejecutar migrate_to_supabase.py en un entorno con Python compatible.
+-r requirements.txt
+psycopg2-binary==2.9.10
+PyMySQL==1.1.1

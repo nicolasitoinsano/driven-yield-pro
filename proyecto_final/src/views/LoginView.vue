@@ -144,6 +144,27 @@
             </div>
           </div>
 
+          <!-- EMAIL VERIFICATION -->
+          <div v-else-if="panel === 'verify'" key="verify" class="form-box observe-me">
+            <button class="back-btn" @click="panel = 'register'"><svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/></svg> Corregir datos</button>
+
+            <p class="form-eyebrow" style="margin-top:1.5rem">VERIFICACIÓN REQUERIDA</p>
+            <h1 class="form-title">CONFIRMA TU <span>CORREO</span></h1>
+            <p class="form-subtitle">Enviamos un código de seis dígitos a <strong>{{ pendingEmail }}</strong>. Expira en 10 minutos.</p>
+
+            <div class="form-group" style="margin-top: 2rem;">
+              <label>CÓDIGO DE VERIFICACIÓN</label>
+              <input v-model="verificationCode" class="verification-code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000" @keyup.enter="handleVerifyRegistration" />
+            </div>
+
+            <button class="btn btn-primary btn-full" @click="handleVerifyRegistration" :disabled="auth.loading">
+              {{ auth.loading ? 'VERIFICANDO...' : 'ACTIVAR CUENTA' }}
+            </button>
+            <button class="btn btn-ghost btn-full" @click="handleResendCode" :disabled="auth.loading">
+              ENVIAR OTRO CÓDIGO
+            </button>
+          </div>
+
           <!-- ADMIN LOGIN -->
           <div v-else-if="panel === 'admin'" key="admin" class="form-box observe-me">
             <button class="back-btn" @click="panel = 'login'"><svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/></svg> Retornar</button>
@@ -208,6 +229,8 @@ const toast = useToast()
 const panel = ref('login')
 const showPwd = ref(false)
 const forgotEmail = ref('')
+const pendingEmail = ref('')
+const verificationCode = ref('')
 const observer = ref(null)
 
 onMounted(() => {
@@ -262,8 +285,29 @@ async function handleRegister() {
   if (password !== confirm) { toast.error('Las claves no coinciden.'); return }
   const res = await auth.register(name, username, email, password, phone)
   if (!res.ok) { toast.error(res.error); return }
-  toast.success('Perfil creado. Redirigiendo...')
+  pendingEmail.value = res.email || email
+  verificationCode.value = ''
+  panel.value = 'verify'
+  toast.success(res.message || 'Revisa el código enviado a tu correo.')
+}
+
+async function handleVerifyRegistration() {
+  if (!pendingEmail.value) { panel.value = 'register'; return }
+  if (!/^\d{6}$/.test(verificationCode.value)) {
+    toast.error('Ingresa el código de seis dígitos.'); return
+  }
+  const res = await auth.verifyRegistration(pendingEmail.value, verificationCode.value)
+  if (!res.ok) { toast.error(res.error); return }
+  toast.success(`Cuenta verificada. Bienvenido, ${auth.user.nombre}.`)
   router.push('/')
+}
+
+async function handleResendCode() {
+  const { name, email, phone, username, password } = regForm
+  const res = await auth.register(name, username, email, password, phone)
+  if (!res.ok) { toast.error(res.error); return }
+  verificationCode.value = ''
+  toast.success(res.message || 'Enviamos un nuevo código.')
 }
 
 async function handleForgot() {
@@ -382,6 +426,7 @@ async function handleForgot() {
 .register-scroll { max-height: 60vh; overflow-y: auto; padding-right: 5px; }
 .register-scroll::-webkit-scrollbar { width: 4px; }
 .register-scroll::-webkit-scrollbar-thumb { background: rgba(230,0,35,0.3); border-radius: 4px; }
+.verification-code { letter-spacing: 0.45em; font-size: 1.35rem; font-weight: 700; text-align: center; }
 
 .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
 

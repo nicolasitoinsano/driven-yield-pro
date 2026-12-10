@@ -16,10 +16,16 @@
 import os
 import smtplib
 import logging
+from html import escape
 from email.mime.text import MIMEText
 from email.mime.multipart import MIMEMultipart
 
 logger = logging.getLogger(__name__)
+
+
+def email_is_configured() -> bool:
+    """Indica si hay credenciales SMTP completas para enviar correos reales."""
+    return bool(os.getenv("MAIL_USER", "").strip() and os.getenv("MAIL_PASSWORD", ""))
 
 
 # ── Función base de envío ─────────────────────────────────────────────────────
@@ -28,7 +34,8 @@ def send_email(to: str, subject: str, html_body: str) -> bool:
     """
     Envía un correo HTML.
     Retorna True si el envío fue exitoso, False en caso de error.
-    En modo DRY-RUN imprime en consola y retorna True (no bloquea el flujo).
+    Si faltan credenciales SMTP, falla de forma explícita: un flujo de seguridad
+    no debe aparentar que envió un correo cuando en realidad no salió del servidor.
     Las variables se leen en tiempo de ejecución para respetar load_dotenv().
     """
     mail_host     = os.getenv("MAIL_HOST",     "smtp.gmail.com")
@@ -37,12 +44,9 @@ def send_email(to: str, subject: str, html_body: str) -> bool:
     mail_password = os.getenv("MAIL_PASSWORD", "")
     mail_from     = os.getenv("MAIL_FROM",     mail_user)
 
-    if not mail_user:
-        logger.info(
-            "[EMAIL DRY-RUN] To: %s | Subject: %s\n%s",
-            to, subject, html_body
-        )
-        return True
+    if not mail_user or not mail_password:
+        logger.error("SMTP no configurado; no se envió el correo a %s", to)
+        return False
 
     msg = MIMEMultipart("alternative")
     msg["Subject"] = subject
@@ -85,7 +89,7 @@ def send_bienvenida(to: str, nombre: str) -> bool:
       <h2 style="color:#dc2626;margin-bottom:4px">driven yield <span style="color:#fff">Pro</span></h2>
       <p style="color:rgba(255,255,255,0.4);font-size:12px;margin-top:0">Sistema de gestión automotriz</p>
       <hr style="border-color:rgba(220,38,38,0.15);margin:16px 0">
-      <p>Hola <strong style="color:#fff">{nombre}</strong>,</p>
+      <p>Hola <strong style="color:#fff">{escape(nombre)}</strong>,</p>
       <p>Tu cuenta ha sido creada exitosamente. Ya puedes agendar citas, revisar
          el historial de tu vehículo y mucho más.</p>
       <a href="{base}"
@@ -111,7 +115,7 @@ def send_cita_confirmada(to: str, nombre: str, servicio: str, fecha: str, hora: 
                 border:1px solid rgba(220,38,38,0.2)">
       <h2 style="color:#dc2626">driven yield <span style="color:#fff">Pro</span></h2>
       <hr style="border-color:rgba(220,38,38,0.15);margin:16px 0">
-      <p>Hola <strong style="color:#fff">{nombre}</strong>,</p>
+      <p>Hola <strong style="color:#fff">{escape(nombre)}</strong>,</p>
       <p>Tu cita ha sido registrada con los siguientes datos:</p>
       <table style="width:100%;border-collapse:collapse;margin:12px 0">
         <tr style="border-bottom:1px solid rgba(255,255,255,0.08)">
@@ -151,7 +155,7 @@ def send_recuperacion_contrasena(to: str, nombre: str, token_reset: str) -> bool
                 border:1px solid rgba(220,38,38,0.2)">
       <h2 style="color:#dc2626">driven yield <span style="color:#fff">Pro</span></h2>
       <hr style="border-color:rgba(220,38,38,0.15);margin:16px 0">
-      <p>Hola <strong style="color:#fff">{nombre}</strong>,</p>
+      <p>Hola <strong style="color:#fff">{escape(nombre)}</strong>,</p>
       <p>Recibimos una solicitud para restablecer tu contraseña.
          Haz clic en el botón de abajo. El enlace expira en <strong>1 hora</strong>.</p>
       <a href="{link}"
@@ -162,6 +166,30 @@ def send_recuperacion_contrasena(to: str, nombre: str, token_reset: str) -> bool
       </a>
       <p style="margin-top:24px;font-size:11px;color:rgba(255,255,255,0.25)">
         Si no solicitaste este cambio, ignora este correo. Tu contraseña no será modificada.
+      </p>
+    </div>
+    """
+    return send_email(to, subject, html)
+
+
+def send_codigo_verificacion(to: str, nombre: str, codigo: str) -> bool:
+    """Envía el código de seis dígitos necesario para activar una cuenta nueva."""
+    subject = "Verifica tu correo — driven yield"
+    html = f"""
+    <div style="font-family:Arial,sans-serif;max-width:520px;margin:auto;padding:24px;
+                background:#0a0a0a;color:#e0e0e0;border-radius:12px;
+                border:1px solid rgba(220,38,38,0.2)">
+      <h2 style="color:#dc2626">driven yield <span style="color:#fff">Pro</span></h2>
+      <hr style="border-color:rgba(220,38,38,0.15);margin:16px 0">
+      <p>Hola <strong style="color:#fff">{escape(nombre)}</strong>,</p>
+      <p>Usa este código para verificar tu correo y activar tu cuenta. Expira en
+         <strong>10 minutos</strong> y solo puede utilizarse una vez.</p>
+      <p style="margin:24px 0;padding:14px;background:#151515;border-radius:8px;
+                color:#fff;font-size:28px;font-weight:bold;letter-spacing:8px;text-align:center">
+        {codigo}
+      </p>
+      <p style="margin-top:24px;font-size:11px;color:rgba(255,255,255,0.25)">
+        Si no solicitaste una cuenta, ignora este correo.
       </p>
     </div>
     """

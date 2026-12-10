@@ -47,6 +47,7 @@ def migrate():
     DROP TABLE IF EXISTS pedido CASCADE;
     DROP TABLE IF EXISTS producto CASCADE;
     DROP TABLE IF EXISTS historial_cita CASCADE;
+    DROP TABLE IF EXISTS pending_registration CASCADE;
     DROP TABLE IF EXISTS password_reset_tokens CASCADE;
     DROP TABLE IF EXISTS cita CASCADE;
     DROP TABLE IF EXISTS mecanico CASCADE;
@@ -73,7 +74,21 @@ def migrate():
         telefono VARCHAR(50),
         contrasena VARCHAR(255),
         token VARCHAR(255),
+        activo INT NOT NULL DEFAULT 1,
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    );
+
+    CREATE TABLE pending_registration (
+        id SERIAL PRIMARY KEY,
+        nombre VARCHAR(150) NOT NULL,
+        username VARCHAR(50) NOT NULL UNIQUE,
+        email VARCHAR(150) NOT NULL UNIQUE,
+        telefono VARCHAR(50) NOT NULL DEFAULT '',
+        contrasena_hash VARCHAR(255) NOT NULL,
+        code_hash VARCHAR(64) NOT NULL,
+        expires_at TIMESTAMPTZ NOT NULL,
+        attempts SMALLINT NOT NULL DEFAULT 0,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
     );
 
     CREATE TABLE vehiculo (
@@ -124,9 +139,10 @@ def migrate():
     CREATE TABLE password_reset_tokens (
         id SERIAL PRIMARY KEY,
         id_usuario INT REFERENCES usuario(id_usuario) ON DELETE CASCADE,
-        email VARCHAR(150),
-        token VARCHAR(255) UNIQUE,
-        expires_at TIMESTAMP
+        token VARCHAR(128) NOT NULL UNIQUE,
+        expires_at TIMESTAMPTZ NOT NULL,
+        used BOOLEAN NOT NULL DEFAULT FALSE,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
     );
 
     CREATE TABLE producto (

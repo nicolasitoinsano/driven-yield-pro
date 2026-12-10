@@ -35,6 +35,7 @@ python run.py
 | Variable             | Descripción                          | Default                              |
 |----------------------|--------------------------------------|--------------------------------------|
 | `DRIVEN_YIELD_SECRET`| Clave JWT (¡cambiar en producción!)  | `driven yield_dev_secret_CHANGE_IN_PROD_2026` |
+| `ENVIRONMENT`        | Usa `production` para exigir secretos seguros | `development` |
 | `SUPABASE_URL`       | Cadena de conexión PostgreSQL        | *(Requerida para Supabase/PostgreSQL)* |
 | `BASE_URL`           | URL base del frontend (correos)      | `http://localhost:5173`              |
 | `CORS_ORIGINS`       | Orígenes CORS separados por coma     | `http://localhost:5173,http://localhost:3000` |
@@ -43,6 +44,33 @@ python run.py
 | `MAIL_USER`          | Email remitente                      | *(vacío = DRY-RUN, imprime en consola)* |
 | `MAIL_PASSWORD`      | Contraseña / app-key SMTP            | *(vacío)*                            |
 | `MAIL_FROM`          | Dirección From                       | igual a `MAIL_USER`                  |
+
+Para que el registro y la recuperación funcionen de verdad, copia `.env.example`
+a `.env` y configura un proveedor SMTP. Con Gmail, activa la verificación en dos
+pasos y usa una **contraseña de aplicación** en `MAIL_PASSWORD`; no uses tu clave
+normal. En producción, `BASE_URL` debe ser el dominio público del frontend, ya que
+forma parte del enlace de recuperación.
+
+## Verificación de correo y recuperación
+
+- `POST /api/auth/register` no crea ni inicia sesión: guarda una solicitud temporal
+  y envía un código de seis dígitos válido por 10 minutos.
+- `POST /api/auth/verify-registration` valida el código y recién entonces crea la
+  cuenta e inicia la sesión. Se permiten cinco intentos por código.
+- `POST /api/auth/forgot-password` envía un enlace de un solo uso, válido por una
+  hora. La base de datos conserva únicamente el HMAC del enlace, no el valor real.
+
+En una base Supabase ya existente ejecuta una vez
+`migrations/001_email_verification.sql` y `migrations/002_active_users.sql`.
+El backend también crea la tabla de verificaciones al recibir un registro, para
+no bloquear una instalación nueva.
+
+Para ejecutar las pruebas del backend instala las dependencias de desarrollo:
+
+```bash
+pip install -r requirements-dev.txt
+pytest -q
+```
 
 ## SQL adicional requerido
 

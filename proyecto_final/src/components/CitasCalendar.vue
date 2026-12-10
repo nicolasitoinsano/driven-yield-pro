@@ -44,8 +44,10 @@ import listPlugin from "@fullcalendar/list"
 import esLocale from "@fullcalendar/core/locales/es"
 import { useCitasStore } from "@/stores/citas"
 import { useAuthStore } from "@/stores/auth"
+import { useToast } from "@/stores/toast"
 const citasStore = useCitasStore()
 const authStore  = useAuthStore()
+const toast      = useToast()
 const isAdmin    = computed(() => authStore.isAdmin)
 const citaSeleccionada = ref(null)
 const nuevoEstado      = ref("")
@@ -94,8 +96,13 @@ function cerrarModal() { citaSeleccionada.value = null }
 async function cambiarEstado() {
   if (!citaSeleccionada.value || cargando.value) return
   cargando.value = true
-  await citasStore.actualizarEstado(Number(citaSeleccionada.value.id), nuevoEstado.value)
+  const res = await citasStore.actualizarEstado(Number(citaSeleccionada.value.id), nuevoEstado.value)
   cargando.value = false
+  if (res?.ok === false) {
+    toast.error(res.error || 'No se pudo actualizar el estado de la cita.')
+    return
+  }
+  toast.success(`Cita marcada como ${nuevoEstado.value}.`)
   cerrarModal()
 }
 
@@ -103,8 +110,13 @@ async function cambiarEstado() {
 async function eliminarEsta() {
   if (!citaSeleccionada.value || cargando.value) return
   cargando.value = true
-  await citasStore.eliminarCita(Number(citaSeleccionada.value.id))
+  const res = await citasStore.eliminarCita(Number(citaSeleccionada.value.id))
   cargando.value = false
+  if (res?.ok === false) {
+    toast.error(res.error || 'No se pudo eliminar la cita.')
+    return
+  }
+  toast.success('Cita eliminada exitosamente.')
   cerrarModal()
 }
 
@@ -112,8 +124,13 @@ async function eliminarEsta() {
 async function cancelarEsta() {
   if (!citaSeleccionada.value || cargando.value) return
   cargando.value = true
-  await citasStore.actualizarEstado(Number(citaSeleccionada.value.id), "cancelada")
+  const res = await citasStore.actualizarEstado(Number(citaSeleccionada.value.id), "cancelada")
   cargando.value = false
+  if (res?.ok === false) {
+    toast.error(res.error || 'No se pudo cancelar la cita.')
+    return
+  }
+  toast.success('Cita cancelada exitosamente.')
   cerrarModal()
 }
 

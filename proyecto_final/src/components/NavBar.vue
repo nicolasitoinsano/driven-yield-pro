@@ -120,9 +120,11 @@ import { useRouter } from 'vue-router'
 import { useAuthStore } from '../stores/auth'
 import { storeToRefs } from 'pinia'
 import { useNotificacionesStore } from '../stores/notificaciones'
+import { useToast } from '../stores/toast'
 import NotificationBell from './NotificationBell.vue'
 
 const auth = useAuthStore()
+const toast = useToast()
 const { user } = storeToRefs(auth)
 const notifStore = useNotificacionesStore()
 const router = useRouter()
@@ -137,7 +139,7 @@ watch(user, (u) => {
 }, { immediate: true })
 
 function goTo(path) { menuOpen.value = false; router.push(path) }
-function handleLogout() { menuOpen.value = false; mobileOpen.value = false; auth.logout(); router.push('/') }
+function handleLogout() { menuOpen.value = false; mobileOpen.value = false; auth.logout(); toast.info('Sesión cerrada.'); router.push('/') }
 function onScroll() { scrolled.value = window.scrollY > 20 }
 function onClickOutside(e) { if (menuRef.value && !menuRef.value.contains(e.target)) menuOpen.value = false }
 

@@ -277,6 +277,7 @@ const loadingData = ref(true)
 const vehiculos = ref([])
 const citas = computed(() => citasStore.citas)
 const observer = ref(null)
+const observerTimer = ref(null)
 
 const editForm = ref({
   nombre: '', email: '', telefono: '', contrasena_actual: '', contrasena_nueva: ''
@@ -324,13 +325,14 @@ onMounted(async () => {
   observer.value = new IntersectionObserver((entries) => {
     entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('is-visible') })
   }, { threshold: 0.1 })
-  setTimeout(() => {
+  observerTimer.value = window.setTimeout(() => {
     document.querySelectorAll('.observe-me').forEach(el => observer.value?.observe(el))
   }, 100)
 })
 
 onUnmounted(() => {
   if (observer.value) observer.value.disconnect()
+  if (observerTimer.value) window.clearTimeout(observerTimer.value)
 })
 
 async function fetchPerfilData() {
@@ -487,6 +489,7 @@ async function guardarEdicionCita() {
 
 function handleLogout() {
   auth.logout()
+  toast.info('Sesión cerrada.')
   router.push('/login')
 }
 </script>
