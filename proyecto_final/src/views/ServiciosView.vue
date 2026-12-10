@@ -19,7 +19,7 @@
     <section class="filters-section observe-me" style="transition-delay: 0.2s">
       <div class="filters-inner matte-card">
         <div class="search-wrap">
-          <span class="search-icon"><svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/></svg></span>
+          <span class="search-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6"/><path d="m16 16 4 4"/></svg></span>
           <input v-model="search" type="text" placeholder="Ingresar parámetro de búsqueda..." />
         </div>
 
@@ -63,12 +63,12 @@
             <div class="srv-footer">
               <div class="srv-meta">
                 <div class="srv-time">
-                  <span class="time-icon"><svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/></svg></span>
+                  <span class="time-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg></span>
                   {{ s.tiempo }}
                 </div>
               </div>
               <router-link :to="{ path: '/agendar', query: { servicioId: s.name } }" class="srv-btn">
-                Seleccionar <span class="arr"><svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/></svg></span>
+                Seleccionar <span class="arr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M13 6l6 6-6 6"/></svg></span>
               </router-link>
             </div>
           </div>
@@ -92,6 +92,7 @@
           <p>Nuestros técnicos pueden evaluar anomalías específicas en tu sistema.</p>
         </div>
         <router-link to="/agendar" class="btn btn-primary">
+          <svg class="cta-btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4a6 6 0 0 0-8 8L3 15l6 6 3-3a6 6 0 0 0 8-8l-3 3-3-3z"/></svg>
           Solicitar Evaluación
         </router-link>
       </div>
@@ -286,7 +287,8 @@ const filteredServices = computed(() => {
   transition: border-color 0.3s;
 }
 .search-wrap:focus-within { border-color: var(--primary); }
-.search-icon { color: var(--primary); font-size: 1.2rem; line-height: 1; }
+.search-icon { width: 1.2rem; height: 1.2rem; display: inline-flex; flex: 0 0 1.2rem; color: var(--primary); }
+.search-icon svg, .time-icon svg, .srv-btn .arr svg { width: 100%; height: 100%; }
 .search-wrap input {
   background: transparent; border: none; outline: none;
   color: white; font-family: 'Outfit', sans-serif; font-size: 0.95rem; width: 100%;
@@ -364,15 +366,16 @@ const filteredServices = computed(() => {
   padding-top: 1.5rem; border-top: 1px solid rgba(255,255,255,0.05);
 }
 .srv-time { font-family: 'Space Grotesk', sans-serif; font-size: 0.8rem; color: var(--text-muted); display: flex; align-items: center; gap: 0.5rem; }
-.time-icon { color: var(--primary); }
+.time-icon { width: 1rem; height: 1rem; display: inline-flex; flex: 0 0 1rem; color: var(--primary); }
 
 .srv-btn {
   font-family: 'Space Grotesk', sans-serif; font-size: 0.85rem; font-weight: 700; color: white;
   text-transform: uppercase; letter-spacing: 1px; transition: color 0.3s;
 }
-.srv-btn .arr { color: var(--primary); transition: transform 0.3s; display: inline-block; }
+.srv-btn .arr { width: 1rem; height: 1rem; margin-left: 0.3rem; color: var(--primary); transition: transform 0.3s; display: inline-flex; vertical-align: -0.18rem; }
 .srv-btn:hover { color: var(--primary); }
 .srv-btn:hover .arr { transform: translateX(5px); color: white; }
+.cta-btn-icon { width: 1rem; height: 1rem; margin-right: .4rem; vertical-align: -.16rem; }
 
 /* NO RESULTS */
 .no-results { text-align: center; padding: 5rem 2rem; max-width: 500px; margin: 0 auto; }

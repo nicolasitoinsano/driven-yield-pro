@@ -27,7 +27,7 @@ logger = logging.getLogger(__name__)
 # Configuración de CORS
 CORS_ORIGINS = os.getenv(
     "CORS_ORIGINS",
-    "http://localhost:5173,https://localhost:5173,http://localhost:3000"
+    "http://localhost:5173,https://localhost:5173,http://127.0.0.1:5173,https://127.0.0.1:5173,http://localhost:3000,https://localhost:3000"
 ).split(",")
 
 # Crear aplicación FastAPI
@@ -40,15 +40,7 @@ app = FastAPI(
 # Middleware CORS
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        "http://localhost:5173",
-        "https://localhost:5173",
-        "http://127.0.0.1:5173",
-        "https://127.0.0.1:5173",
-        "http://localhost:3000",
-        "https://localhost:3000",
-        "null"
-    ],
+    allow_origins=[origin.strip() for origin in CORS_ORIGINS if origin.strip()],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],

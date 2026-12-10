@@ -73,7 +73,7 @@ export const useAuthStore = defineStore('auth', () => {
   }
 
   /**
-   * Registra un nuevo usuario cliente y guarda la sesión automáticamente.
+   * Inicia el registro de un cliente. La sesión se crea tras verificar el código enviado al correo.
    */
   async function register(nombre, username, email, contrasena, telefono = '') {
     loading.value = true; error.value = null
@@ -84,6 +84,22 @@ export const useAuthStore = defineStore('auth', () => {
         body: JSON.stringify({ nombre, username, email, contrasena, telefono })
       })
       const data = await parseApiResponse(res, 'Error al registrar')
+      return { ok: true, email: data.email || email, message: data.mensaje }
+    } catch (e) {
+      error.value = networkErrorMessage(e)
+      return { ok: false, error: error.value }
+    } finally { loading.value = false }
+  }
+
+  async function verifyRegistration(email, codigo) {
+    loading.value = true; error.value = null
+    try {
+      const res = await fetch(`${API_BASE_URL}/auth/verify-registration`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, codigo })
+      })
+      const data = await parseApiResponse(res, 'Error al verificar el correo')
       _save(data.token, data.user)
       return { ok: true }
     } catch (e) {
@@ -227,6 +243,6 @@ export const useAuthStore = defineStore('auth', () => {
     user, token, loading, error, initialized,
     isLoggedIn, isAdmin,
     authHeaders, init,
-    register, login, loginAdmin, logout, updateProfile, forgotPassword, resetPassword, getUsers
+    register, verifyRegistration, login, loginAdmin, logout, updateProfile, forgotPassword, resetPassword, getUsers
   }
 })

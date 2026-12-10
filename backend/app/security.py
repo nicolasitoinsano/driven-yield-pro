@@ -1,10 +1,16 @@
 import os
 import bcrypt
+import hashlib
+import hmac
 from datetime import datetime, timedelta, timezone
 from jose import jwt, JWTError
 from fastapi import HTTPException
 
-SECRET_KEY  = os.getenv("DRIVEN_YIELD_SECRET") or os.getenv("driven yield_SECRET", "driven yield_dev_secret_CHANGE_IN_PROD_2026")
+_secret_from_env = os.getenv("DRIVEN_YIELD_SECRET") or os.getenv("driven yield_SECRET")
+if not _secret_from_env and os.getenv("ENVIRONMENT", "development").lower() == "production":
+    raise RuntimeError("DRIVEN_YIELD_SECRET debe configurarse en producción")
+
+SECRET_KEY  = _secret_from_env or "driven yield_dev_secret_CHANGE_IN_PROD_2026"
 ALGORITHM   = "HS256"
 TOKEN_HOURS = 72
 
@@ -18,6 +24,14 @@ def verify_password(plain: str, hashed: str) -> bool:
         return bcrypt.checkpw(plain.encode(), hashed.encode())
     except Exception:
         return False
+
+def hash_one_time_secret(value: str) -> str:
+    """Calcula un HMAC para guardar códigos y enlaces de un solo uso sin exponerlos."""
+    return hmac.new(SECRET_KEY.encode(), value.encode(), hashlib.sha256).hexdigest()
+
+def verify_one_time_secret(value: str, stored_hash: str) -> bool:
+    """Compara un código o token de un solo uso en tiempo constante."""
+    return hmac.compare_digest(hash_one_time_secret(value), stored_hash)
 
 def create_token(payload: dict) -> str:
     """Crea un JSON Web Token (JWT) firmado con vigencia configurada."""

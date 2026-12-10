@@ -3,7 +3,8 @@
 
 fastapi==0.111.0
 uvicorn[standard]==0.29.0
-psycopg2-binary==2.9.10
+# El backend usa psycopg v3. psycopg2 solo se necesita para el script histórico
+# de migración MySQL → Supabase y se instala por separado.
 psycopg[binary]==3.2.10
 python-jose[cryptography]==3.3.0
 bcrypt==4.1.3

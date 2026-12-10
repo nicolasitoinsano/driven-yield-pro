@@ -18,19 +18,19 @@
 
         <nav class="sidebar-nav">
           <button :class="['nav-btn', { active: activeTab === 'dashboard' }]" @click="setTab('dashboard')">
-            <span class="nav-icon"><svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/></svg></span> DASHBOARD
+            <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></span> DASHBOARD
           </button>
           <button :class="['nav-btn', { active: activeTab === 'citas' }]" @click="setTab('citas')">
-            <span class="nav-icon"><svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/></svg></span> ÓRDENES ({{ citas.filter(c=>c.estado==='pendiente').length }})
+            <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5h10M9 9h10M9 13h10M9 17h10"/><path d="M4 5h.01M4 9h.01M4 13h.01M4 17h.01"/></svg></span> ÓRDENES ({{ citas.filter(c=>c.estado==='pendiente').length }})
           </button>
           <button :class="['nav-btn', { active: activeTab === 'calendario' }]" @click="setTab('calendario')">
-            <span class="nav-icon"><svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/></svg>️</span> CALENDARIO
+            <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"/></svg></span> CALENDARIO
           </button>
           <button :class="['nav-btn', { active: activeTab === 'clientes' }]" @click="setTab('clientes')">
-            <span class="nav-icon"><svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/></svg></span> CLIENTES
+            <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></span> CLIENTES
           </button>
           <button :class="['nav-btn', { active: activeTab === 'servicios' }]" @click="setTab('servicios')">
-            <span class="nav-icon"><svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/></svg></span> SERVICIOS
+            <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></span> SERVICIOS
           </button>
         </nav>
 
@@ -39,7 +39,7 @@
             <span class="pulse-dot"></span> SERVIDOR CONECTADO
           </div>
           <button class="nav-btn text-red mt-2" @click="handleLogout">
-            <span class="nav-icon"><svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/></svg>️</span> SALIR
+            <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 17l5-5-5-5M15 12H3"/><path d="M13 3h5a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3h-5"/></svg></span> SALIR
           </button>
         </div>
       </aside>
@@ -51,7 +51,13 @@
           <h1 class="page-title">
             {{ activeTab === 'dashboard' ? 'PANEL CENTRAL' : activeTab === 'citas' ? 'GESTOR DE CITAS' : activeTab === 'calendario' ? 'CRONOGRAMA' : activeTab === 'servicios' ? 'GESTOR DE SERVICIOS' : 'BASE DE CLIENTES' }}
           </h1>
-          <div class="date-badge">{{ new Date().toLocaleDateString('es-CO') }}</div>
+          <div class="topbar-tools">
+            <span class="sync-status"><i></i>{{ lastUpdatedLabel }}</span>
+            <button class="btn btn-ghost refresh-btn" :disabled="refreshing" @click="refreshPanel()">
+              {{ refreshing ? 'ACTUALIZANDO...' : 'ACTUALIZAR' }}
+            </button>
+            <div class="date-badge">{{ new Date().toLocaleDateString('es-CO') }}</div>
+          </div>
         </header>
 
         <!-- Print Only Header -->
@@ -85,6 +91,75 @@
               </div>
             </div>
 
+            <section v-if="!loadingStats" class="dashboard-date-panel matte-card">
+              <div>
+                <p class="section-eyebrow">OPERACIÓN DIARIA</p>
+                <h2 class="section-title">Agenda del {{ selectedDateLabel }}</h2>
+              </div>
+              <div class="date-controls">
+                <button class="date-step" title="Día anterior" @click="moveSelectedDate(-1)">‹</button>
+                <input v-model="selectedDate" type="date" class="filter-select date-input" />
+                <button class="date-step" title="Día siguiente" @click="moveSelectedDate(1)">›</button>
+                <button class="btn btn-ghost" @click="showSelectedDateAppointments">VER AGENDA</button>
+              </div>
+            </section>
+
+            <div v-if="!loadingStats" class="dashboard-focus-grid">
+              <section class="sales-card matte-card">
+                <div class="section-heading">
+                  <div>
+                    <p class="section-eyebrow">FACTURACIÓN</p>
+                    <h2 class="section-title">Ventas de los últimos 7 días</h2>
+                  </div>
+                  <strong class="chart-total">{{ formatCurrency(operacionDelDia.ventas) }}</strong>
+                </div>
+                <div class="sales-chart" aria-label="Gráfico de ventas diarias">
+                  <button
+                    v-for="dia in serieVentas"
+                    :key="dia.fecha"
+                    :class="['sales-column', { selected: dia.fecha === selectedDate }]"
+                    :title="`${dia.fecha}: ${formatCurrency(dia.ventas)} · ${dia.citas} citas`"
+                    @click="selectedDate = dia.fecha"
+                  >
+                    <span class="sales-value">{{ dia.ventas ? formatCompactCurrency(dia.ventas) : '—' }}</span>
+                    <span class="sales-bar-track"><span class="sales-bar" :style="{ height: `${Math.max(4, (dia.ventas / ventaMaxima) * 100)}%` }"></span></span>
+                    <span class="sales-day">{{ dia.etiqueta }}</span>
+                    <span class="sales-count">{{ dia.citas }} citas</span>
+                  </button>
+                </div>
+              </section>
+
+              <section class="daily-summary matte-card">
+                <p class="section-eyebrow">RESUMEN DEL DÍA</p>
+                <h2 class="section-title">{{ selectedDateLabel }}</h2>
+                <div class="summary-metrics">
+                  <div><span>Citas agendadas</span><strong>{{ operacionDelDia.citas }}</strong></div>
+                  <div><span>Por atender</span><strong class="text-yellow">{{ operacionDelDia.pendientes }}</strong></div>
+                  <div><span>Completadas</span><strong class="text-green">{{ operacionDelDia.atendidas }}</strong></div>
+                  <div><span>Ticket promedio</span><strong>{{ formatCompactCurrency(operacionDelDia.ticketPromedio) }}</strong></div>
+                </div>
+              </section>
+            </div>
+
+            <section v-if="!loadingStats" class="daily-appointments matte-card">
+              <div class="section-heading">
+                <div>
+                  <p class="section-eyebrow">CITAS PROGRAMADAS</p>
+                  <h2 class="section-title">Agenda del día seleccionado</h2>
+                </div>
+                <span class="appointment-count">{{ citasDelDia.length }} REGISTROS</span>
+              </div>
+              <div v-if="citasDelDia.length" class="daily-appointment-list">
+                <button v-for="cita in citasDelDia" :key="cita.id" class="daily-appointment" @click="openEditModal(cita)">
+                  <span class="appointment-time">{{ cita.hora || '—' }}</span>
+                  <span class="appointment-client"><strong>{{ cita.cliente }}</strong><small>{{ cita.servicio }} · {{ cita.placa || 'Sin placa' }}</small></span>
+                  <span :class="['status-badge', cita.estado]">{{ cita.estado }}</span>
+                  <span class="appointment-amount">{{ formatCurrency(cita.monto) }}</span>
+                </button>
+              </div>
+              <p v-else class="empty-day">No hay citas programadas para esta fecha.</p>
+            </section>
+
             <div class="chart-section matte-card mt-4" v-if="!loadingStats">
               <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
                 <h3 class="chart-title" style="margin: 0;">REPORTE DE INGRESOS Y ÓRDENES</h3>
@@ -96,7 +171,7 @@
                     <option value="anio">Este Año</option>
                     <option value="historico">Histórico Total</option>
                   </select>
-                  <button class="btn btn-primary" @click="downloadPDF"><svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/></svg> EXPORTAR PDF</button>
+                  <button class="btn btn-primary" @click="downloadPDF"><svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M12 12v6M9 15l3 3 3-3"/></svg> EXPORTAR PDF</button>
                 </div>
               </div>
 
@@ -153,6 +228,7 @@
           <div v-else-if="activeTab === 'citas'" key="citas" class="tab-panel">
             <div class="filter-bar matte-card">
               <input v-model="citaSearch" type="text" placeholder="Buscar placa, cliente o servicio..." class="search-input" />
+              <input v-model="citaDate" type="date" class="filter-select date-input" title="Filtrar por fecha" />
               <select v-model="citaFilter" class="filter-select">
                 <option value="todos">Todos los Estados</option>
                 <option value="pendiente">Pendientes</option>
@@ -160,6 +236,7 @@
                 <option value="completada">Completadas</option>
                 <option value="cancelada">Canceladas</option>
               </select>
+              <button v-if="citaDate" class="btn btn-ghost" @click="citaDate = ''">LIMPIAR FECHA</button>
             </div>
 
             <div class="table-container matte-card mt-4">
@@ -183,9 +260,9 @@
                     <td><span :class="['status-badge', c.estado]">{{ c.estado }}</span></td>
                     <td @click.stop>
                       <div class="actions">
-                        <button class="btn-action act-ok" title="Confirmar" @click="updateEstado(c.id, 'confirmada')"><svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/></svg></button>
-                        <button class="btn-action act-done" title="Completar" @click="updateEstado(c.id, 'completada')">◎</button>
-                        <button class="btn-action act-cancel" title="Cancelar" @click="updateEstado(c.id, 'cancelada')"><svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/></svg></button>
+                        <button class="btn-action act-ok" title="Confirmar cita" aria-label="Confirmar cita" @click="updateEstado(c.id, 'confirmada')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l4 4L19 6"/></svg></button>
+                        <button class="btn-action act-done" title="Marcar como completada" aria-label="Marcar como completada" @click="updateEstado(c.id, 'completada')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12l2.5 2.5L16 9"/></svg></button>
+                        <button class="btn-action act-cancel" title="Cancelar cita" aria-label="Cancelar cita" @click="updateEstado(c.id, 'cancelada')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
                       </div>
                     </td>
                   </tr>
@@ -240,7 +317,7 @@
           <!-- SERVICIOS TAB -->
           <div v-else-if="activeTab === 'servicios'" key="servicios" class="tab-panel">
             <div class="actions mb-3">
-              <button class="btn btn-primary" @click="abrirModalServicio()">+ AGREGAR SERVICIO</button>
+              <button class="btn btn-primary" @click="abrirModalServicio()"><svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><path d="M12 8v8M8 12h8"/></svg> AGREGAR SERVICIO</button>
             </div>
             <div class="table-container matte-card">
               <table class="data-table">
@@ -260,8 +337,14 @@
                     <td>${{ s.precio }}</td>
                     <td>{{ s.duracion }}</td>
                     <td>
-                      <button class="btn btn-ghost" @click="abrirModalServicio(s)">Editar</button>
-                      <button class="btn btn-ghost text-red" @click="eliminarServicio(s.id)">Eliminar</button>
+                      <div class="actions">
+                        <button class="btn-action act-edit" title="Editar servicio" aria-label="Editar servicio" @click="abrirModalServicio(s)">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                        </button>
+                        <button class="btn-action act-delete" title="Eliminar servicio" aria-label="Eliminar servicio" @click="eliminarServicio(s.id)">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v5M14 11v5"/></svg>
+                        </button>
+                      </div>
                     </td>
                   </tr>
                   <tr v-if="servicios.length === 0">
@@ -413,13 +496,14 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted, reactive, watch } from 'vue'
+import { ref, computed, onMounted, onUnmounted, reactive, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '../stores/auth'
 import { useCitasStore } from '../stores/citas'
 import { useToast } from '../stores/toast'
 import { API_BASE_URL } from '../config/api'
 import { obtenerEstadisticasDashboard } from '../utils/dashboard'
+import { citasParaFecha, crearSerieVentas, resumenOperativo } from '../utils/adminDashboard'
 
 // FullCalendar imports
 import FullCalendar from '@fullcalendar/vue3'
@@ -440,6 +524,12 @@ const clientes = ref([])
 const mecanicosList = ref([])
 const citaSearch = ref('')
 const citaFilter = ref('todos')
+const citaDate = ref('')
+const citas = computed(() => citasStore.citas)
+const selectedDate = ref(dateKey(new Date()))
+const refreshing = ref(false)
+const lastUpdated = ref(null)
+let refreshTimer = null
 
 const servicios = ref([])
 const modalServicio = reactive({
@@ -451,6 +541,50 @@ const modalServicio = reactive({
 
 // Ingresos Filter state
 const ingresosFiltro = ref('mes')
+
+function dateKey(date) {
+  const offset = date.getTimezoneOffset() * 60_000
+  return new Date(date.getTime() - offset).toISOString().slice(0, 10)
+}
+
+function parseDateKey(value) {
+  const [year, month, day] = String(value).split('-').map(Number)
+  return new Date(year, month - 1, day, 12)
+}
+
+function formatCurrency(value) {
+  return `$${(Number(value) || 0).toLocaleString('es-CO')} COP`
+}
+
+function formatCompactCurrency(value) {
+  const amount = Number(value) || 0
+  if (amount >= 1_000_000) return `$${(amount / 1_000_000).toLocaleString('es-CO', { maximumFractionDigits: 1 })}M`
+  if (amount >= 1_000) return `$${(amount / 1_000).toLocaleString('es-CO', { maximumFractionDigits: 0 })}K`
+  return `$${amount.toLocaleString('es-CO')}`
+}
+
+const selectedDateLabel = computed(() => parseDateKey(selectedDate.value).toLocaleDateString('es-CO', {
+  weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+}))
+const citasDelDia = computed(() => citasParaFecha(citas.value, selectedDate.value))
+const operacionDelDia = computed(() => resumenOperativo(citas.value, selectedDate.value))
+const serieVentas = computed(() => crearSerieVentas(citas.value, selectedDate.value))
+const ventaMaxima = computed(() => Math.max(...serieVentas.value.map(dia => dia.ventas), 1))
+const lastUpdatedLabel = computed(() => {
+  if (!lastUpdated.value) return 'Sin sincronizar'
+  return `Actualizado ${lastUpdated.value.toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' })}`
+})
+
+function moveSelectedDate(days) {
+  const next = parseDateKey(selectedDate.value)
+  next.setDate(next.getDate() + days)
+  selectedDate.value = dateKey(next)
+}
+
+function showSelectedDateAppointments() {
+  citaDate.value = selectedDate.value
+  setTab('citas')
+}
 
 /**
  * Determina si dos fechas pertenecen a la misma semana natural.
@@ -464,7 +598,7 @@ function isSameWeek(d1, d2) {
 }
 
 const citasFiltradasPeriodo = computed(() => {
-  const hoy = new Date()
+  const hoy = parseDateKey(selectedDate.value)
   return citasStore.citas.filter(c => {
     if(!c.fecha) return false
     const d = new Date(c.fecha + 'T00:00:00')
@@ -534,20 +668,20 @@ onMounted(async () => {
     return
   }
 
-  citasStore.fetchCitas()
-  fetchStats()
-  fetchClientes()
-  fetchMecanicos()
-  cargarServicios()
+  await refreshPanel()
+  await Promise.all([fetchMecanicos(), cargarServicios()])
+  refreshTimer = window.setInterval(() => refreshPanel({ silent: true }), 30_000)
 
   setTimeout(() => {
     document.querySelectorAll('.observe-me').forEach(el => el.classList.add('is-visible'))
   }, 100)
 })
 
-const fullCalendarRef = ref(null)
+onUnmounted(() => {
+  if (refreshTimer) window.clearInterval(refreshTimer)
+})
 
-const citas = computed(() => citasStore.citas)
+const fullCalendarRef = ref(null)
 
 const calendarOptions = ref({
   plugins: [dayGridPlugin, timeGridPlugin, interactionPlugin],
@@ -589,8 +723,8 @@ async function fetchMecanicos() {
   }
 }
 
-async function fetchStats() {
-  loadingStats.value = true
+async function fetchStats({ silent = false } = {}) {
+  if (!silent) loadingStats.value = true
 
   try {
     stats.value = await obtenerEstadisticasDashboard(
@@ -600,7 +734,22 @@ async function fetchStats() {
   } catch (e) {
     console.error(e)
   } finally {
-    loadingStats.value = false
+    if (!silent) loadingStats.value = false
+  }
+}
+
+async function refreshPanel({ silent = false } = {}) {
+  if (refreshing.value) return
+  refreshing.value = true
+  try {
+    await Promise.all([
+      citasStore.fetchCitas(),
+      fetchStats({ silent }),
+      fetchClientes(),
+    ])
+    lastUpdated.value = new Date()
+  } finally {
+    refreshing.value = false
   }
 }
 
@@ -624,6 +773,7 @@ async function inactivarCliente(uid, nombre) {
     })
     if (res.ok) {
       clientes.value = clientes.value.filter(c => c.id !== uid)
+      await refreshPanel({ silent: true })
       toast.success('Cliente inactivado exitosamente.')
     } else {
       toast.error('No se pudo inactivar al cliente.')
@@ -721,18 +871,19 @@ async function openClienteModal(uid) {
 
 const filteredCitas = computed(() => citas.value.filter(c => {
   const mF = citaFilter.value === 'todos' || c.estado === citaFilter.value
+  const mD = !citaDate.value || c.fecha === citaDate.value
   const mS = !citaSearch.value ||
     c.cliente.toLowerCase().includes(citaSearch.value.toLowerCase()) ||
     c.placa?.toLowerCase().includes(citaSearch.value.toLowerCase()) ||
     c.servicio.toLowerCase().includes(citaSearch.value.toLowerCase())
-  return mF && mS
+  return mF && mD && mS
 }))
 
 async function updateEstado(id, estado) {
   const res = await citasStore.actualizarEstado(id, estado)
   if (res.ok) {
     toast.success(`Cita marcada como ${estado}`)
-    fetchStats()
+    await refreshPanel({ silent: true })
   } else {
     toast.error(res.error)
   }
@@ -756,15 +907,22 @@ async function submitEdit() {
         body: JSON.stringify({
           cliente: cita.cliente,
           vehiculo: cita.vehiculo,
+          placa: cita.placa || '',
+          marca: cita.marca || '',
+          modelo: cita.modelo || '',
+          anio: cita.anio ? String(cita.anio) : '',
+          color: cita.color || '',
           servicio: cita.servicio,
           fecha: editForm.value.fecha,
           hora: editForm.value.hora,
+          notas: cita.notas || '',
+          monto: Number(cita.monto) || 0,
           id_mecanico: editForm.value.id_mecanico ? parseInt(editForm.value.id_mecanico) : null
         })
       })
       if (res.ok) {
         toast.success('Cita actualizada exitosamente')
-        citasStore.fetchCitas()
+          await refreshPanel({ silent: true })
       } else {
         toast.error('Error actualizando cita')
       }
@@ -817,7 +975,9 @@ function handleLogout() {
 }
 .nav-btn:hover { background: rgba(255,255,255,0.03); color: white; }
 .nav-btn.active { background: rgba(230,0,35,0.1); border-color: rgba(230,0,35,0.3); color: white; }
-.nav-icon { font-size: 1.2rem; }
+.nav-icon { width: 1.2rem; height: 1.2rem; display: inline-flex; flex: 0 0 1.2rem; align-items: center; justify-content: center; }
+.nav-icon svg { width: 100%; height: 100%; }
+.btn-icon { width: 1.05rem; height: 1.05rem; margin-right: 0.4rem; vertical-align: -0.18rem; }
 .text-red { color: var(--primary) !important; }
 .text-red:hover { background: rgba(230,0,35,0.1); }
 
@@ -832,6 +992,10 @@ function handleLogout() {
 .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; }
 .page-title { font-family: 'Space Grotesk', sans-serif; font-size: 2rem; font-weight: 900; color: white; }
 .date-badge { background: rgba(255,255,255,0.05); padding: 0.4rem 1rem; border-radius: 4px; font-family: 'Space Grotesk', sans-serif; font-size: 0.8rem; color: var(--text-muted); font-weight: 700; letter-spacing: 1px; }
+.topbar-tools { display: flex; align-items: center; gap: 0.75rem; }
+.sync-status { color: var(--text-muted); font-size: 0.72rem; font-family: 'Space Grotesk', sans-serif; letter-spacing: 0.5px; white-space: nowrap; }
+.sync-status i { display: inline-block; width: 7px; height: 7px; margin-right: 0.45rem; border-radius: 50%; background: #10b981; box-shadow: 0 0 10px #10b981; }
+.refresh-btn { font-size: 0.68rem; padding: 0.55rem 0.8rem; }
 
 .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.5rem; }
 .kpi-card { padding: 1.5rem; border-top: 2px solid transparent; transition: all 0.3s; }
@@ -840,6 +1004,44 @@ function handleLogout() {
 .kpi-value { font-family: 'Space Grotesk', sans-serif; font-size: 2.2rem; font-weight: 900; color: white; line-height: 1; }
 .kpi-value span { font-size: 0.9rem; color: var(--primary); }
 .text-primary { color: var(--primary) !important; text-shadow: 0 0 10px rgba(230,0,35,0.5); }
+.text-green { color: #10b981 !important; }
+.text-yellow { color: #f59e0b !important; }
+
+.dashboard-date-panel { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; margin-top: 1.5rem; padding: 1.35rem 1.5rem; }
+.section-eyebrow { margin-bottom: 0.25rem; color: var(--primary); font-family: 'Space Grotesk', sans-serif; font-size: 0.68rem; font-weight: 700; letter-spacing: 2px; }
+.section-title { color: white; font-family: 'Space Grotesk', sans-serif; font-size: 1.12rem; font-weight: 800; text-transform: uppercase; }
+.date-controls { display: flex; align-items: center; gap: 0.5rem; }
+.date-step { width: 36px; height: 36px; color: white; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.12); border-radius: 6px; cursor: pointer; font-size: 1.3rem; transition: all .2s; }
+.date-step:hover { color: var(--primary); border-color: var(--primary); }
+.date-input { min-height: 42px; color-scheme: dark; }
+.dashboard-focus-grid { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(280px, 1fr); gap: 1.5rem; margin-top: 1.5rem; }
+.sales-card, .daily-summary, .daily-appointments { padding: 1.5rem; }
+.section-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; }
+.chart-total { color: #10b981; font-family: 'Space Grotesk', sans-serif; font-size: 1.1rem; white-space: nowrap; }
+.sales-chart { height: 210px; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); align-items: end; gap: 0.65rem; margin-top: 1.5rem; }
+.sales-column { height: 100%; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 0.35rem; padding: 0; color: var(--text-muted); background: transparent; border: 0; cursor: pointer; }
+.sales-column:hover .sales-bar, .sales-column.selected .sales-bar { background: var(--primary); box-shadow: 0 0 18px rgba(230,0,35,.55); }
+.sales-column.selected .sales-day { color: white; }
+.sales-value { min-height: 15px; font-size: 0.67rem; font-family: 'Space Grotesk', sans-serif; white-space: nowrap; }
+.sales-bar-track { height: 130px; width: 100%; display: flex; align-items: flex-end; padding: 0 0.1rem; border-bottom: 1px solid rgba(255,255,255,.1); }
+.sales-bar { display: block; width: 100%; min-height: 4px; border-radius: 5px 5px 1px 1px; background: #10b981; transition: height .35s ease, background .2s ease, box-shadow .2s ease; }
+.sales-day { font-size: 0.67rem; font-family: 'Space Grotesk', sans-serif; text-transform: capitalize; }
+.sales-count { font-size: 0.62rem; color: rgba(255,255,255,.38); white-space: nowrap; }
+.summary-metrics { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.8rem; margin-top: 1.2rem; }
+.summary-metrics div { min-height: 82px; padding: 0.85rem; background: rgba(255,255,255,.025); border: 1px solid rgba(255,255,255,.06); border-radius: 8px; display: flex; flex-direction: column; justify-content: space-between; }
+.summary-metrics span { color: var(--text-muted); font-size: 0.68rem; line-height: 1.25; }
+.summary-metrics strong { color: white; font-family: 'Space Grotesk', sans-serif; font-size: 1.22rem; }
+.daily-appointments { margin-top: 1.5rem; }
+.appointment-count { padding: .35rem .55rem; color: var(--text-secondary); background: rgba(255,255,255,.05); border-radius: 4px; font-family: 'Space Grotesk', sans-serif; font-size: .65rem; letter-spacing: 1px; white-space: nowrap; }
+.daily-appointment-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: .75rem; margin-top: 1.2rem; }
+.daily-appointment { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: .75rem; width: 100%; padding: .9rem; text-align: left; background: rgba(255,255,255,.025); border: 1px solid rgba(255,255,255,.07); border-radius: 8px; color: white; cursor: pointer; transition: border-color .2s, transform .2s; }
+.daily-appointment:hover { border-color: rgba(230,0,35,.55); transform: translateY(-2px); }
+.appointment-time { color: var(--primary); font-family: 'Space Grotesk', sans-serif; font-weight: 800; }
+.appointment-client { min-width: 0; display: flex; flex-direction: column; gap: .18rem; }
+.appointment-client strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.appointment-client small { color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.appointment-amount { grid-column: 2 / -1; justify-self: end; color: #10b981; font-size: .78rem; font-weight: 700; }
+.empty-day { margin-top: 1rem; padding: 1rem; color: var(--text-muted); text-align: center; background: rgba(255,255,255,.025); border-radius: 8px; }
 
 .chart-title { font-family: 'Space Grotesk', sans-serif; font-size: 1rem; color: white; margin-bottom: 1.5rem; letter-spacing: 1px; }
 .chart-section { padding: 2rem; }
@@ -879,13 +1081,20 @@ function handleLogout() {
 .cancelada { background: rgba(239,68,68,0.1); color: #ef4444; border: 1px solid rgba(239,68,68,0.3); }
 
 .actions { display: flex; gap: 0.5rem; }
-.btn-action { width: 30px; height: 30px; border-radius: 6px; border: 1px solid transparent; font-size: 0.8rem; cursor: pointer; transition: all 0.2s; background: transparent; }
+.btn-action { width: 34px; height: 34px; display: inline-flex; align-items: center; justify-content: center; border-radius: 7px; border: 1px solid transparent; cursor: pointer; transition: all 0.2s; background: transparent; }
+.btn-action svg { width: 16px; height: 16px; }
+.btn-action:hover { transform: translateY(-1px); }
+.btn-action:focus-visible, .nav-btn:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 .act-ok { color: #60a5fa; border-color: rgba(59,130,246,0.3); }
 .act-ok:hover { background: rgba(59,130,246,0.1); }
 .act-done { color: #10b981; border-color: rgba(16,185,129,0.3); }
 .act-done:hover { background: rgba(16,185,129,0.1); }
 .act-cancel { color: #ef4444; border-color: rgba(239,68,68,0.3); }
 .act-cancel:hover { background: rgba(239,68,68,0.1); }
+.act-edit { color: #60a5fa; border-color: rgba(59,130,246,0.3); }
+.act-edit:hover { background: rgba(59,130,246,0.1); }
+.act-delete { color: #ef4444; border-color: rgba(239,68,68,0.3); }
+.act-delete:hover { background: rgba(239,68,68,0.1); }
 
 /* FullCalendar Custom Theme Overrides */
 .fc-wrapper {
@@ -987,6 +1196,18 @@ function handleLogout() {
 @media (max-width: 1024px) {
   .admin-layout { flex-direction: column; }
   .sidebar { height: auto; position: relative; top: 0; flex: none; }
+  .dashboard-focus-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 720px) {
+  .topbar, .dashboard-date-panel { align-items: flex-start; flex-direction: column; }
+  .topbar-tools, .date-controls { width: 100%; flex-wrap: wrap; }
+  .date-badge { margin-left: auto; }
+  .kpi-grid { grid-template-columns: repeat(2, 1fr); gap: .75rem; }
+  .kpi-card { padding: 1rem; }
+  .kpi-value { font-size: 1.5rem; }
+  .daily-appointment-list { grid-template-columns: 1fr; }
+  .filter-bar { flex-wrap: wrap; }
+  .search-input { flex-basis: 100%; }
 }
 @media print {
   @page {

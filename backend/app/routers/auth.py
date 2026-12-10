@@ -26,16 +26,27 @@
 # ─────────────────────────────────────────────────────────────────────────────
 
 import secrets
+import logging
+import re
 from datetime import datetime, timedelta, timezone
 
 from fastapi import APIRouter, HTTPException, Header
 from pydantic import BaseModel, field_validator
 
 from app.database import get_db
-from app.security import verify_password, hash_password, create_token, get_current_user
-from app.email_service import send_bienvenida, send_recuperacion_contrasena
+from app.security import (
+    verify_password, hash_password, create_token, get_current_user,
+    hash_one_time_secret, verify_one_time_secret,
+)
+from app.email_service import (
+    email_is_configured, send_bienvenida, send_codigo_verificacion,
+    send_recuperacion_contrasena,
+)
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
+logger = logging.getLogger(__name__)
+EMAIL_CODE_TTL_MINUTES = 10
+EMAIL_CODE_MAX_ATTEMPTS = 5
 
 
 # ── Schemas ───────────────────────────────────────────────────────────────────
@@ -93,6 +104,24 @@ class RegisterBody(BaseModel):
 class ForgotBody(BaseModel):
     email: str
 
+    @field_validator("email")
+    @classmethod
+    def email_valido(cls, v: str) -> str:
+        if "@" not in v or "." not in v.split("@")[-1]:
+            raise ValueError("Email inválido")
+        return v.lower().strip()
+
+
+class VerifyRegistrationBody(ForgotBody):
+    codigo: str
+
+    @field_validator("codigo")
+    @classmethod
+    def codigo_valido(cls, v: str) -> str:
+        if not re.fullmatch(r"\d{6}", v.strip()):
+            raise ValueError("El código debe tener seis dígitos")
+        return v.strip()
+
 
 class ResetBody(BaseModel):
     token:      str
@@ -143,6 +172,31 @@ def _ensure_password_reset_table(cur) -> None:
     """)
 
 
+def _ensure_pending_registration_table(cur) -> None:
+    """Crea el almacén temporal de registros sin activar cuentas sin verificar."""
+    cur.execute("""
+        CREATE TABLE IF NOT EXISTS pending_registration (
+            id SERIAL PRIMARY KEY,
+            nombre VARCHAR(150) NOT NULL,
+            username VARCHAR(50) NOT NULL UNIQUE,
+            email VARCHAR(150) NOT NULL UNIQUE,
+            telefono VARCHAR(50) NOT NULL DEFAULT '',
+            contrasena_hash VARCHAR(255) NOT NULL,
+            code_hash VARCHAR(64) NOT NULL,
+            expires_at TIMESTAMPTZ NOT NULL,
+            attempts SMALLINT NOT NULL DEFAULT 0,
+            created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
+        )
+    """)
+
+
+def _is_expired(expires_at: datetime) -> bool:
+    """Compara fechas de PostgreSQL tanto si llegan con como sin zona horaria."""
+    if expires_at.tzinfo is None:
+        expires_at = expires_at.replace(tzinfo=timezone.utc)
+    return datetime.now(timezone.utc) > expires_at
+
+
 # ── POST /api/auth/login ──────────────────────────────────────────────────────
 
 @router.post("/login")
@@ -173,12 +227,18 @@ def login(body: LoginBody):
 
 @router.post("/register")
 def register(body: RegisterBody):
-    """Registra un nuevo usuario en la base de datos y envía correo de bienvenida."""
-    # [AUTH-1] Un solo bloque de conexión para todo el flujo
+    """Inicia el registro y envía un código; la cuenta se crea tras verificarlo."""
+    if not email_is_configured():
+        raise HTTPException(
+            status_code=503,
+            detail="El envío de correos no está configurado. Configura SMTP antes de registrar cuentas."
+        )
+
+    verification_code = f"{secrets.randbelow(1_000_000):06d}"
+    expires_at = datetime.now(timezone.utc) + timedelta(minutes=EMAIL_CODE_TTL_MINUTES)
     with get_db() as conn:
         cur = conn.cursor()
-
-        # Verificar duplicados (username O email)
+        _ensure_pending_registration_table(cur)
         cur.execute(
             "SELECT id_usuario FROM usuario WHERE username = %s OR email = %s LIMIT 1",
             (body.username, body.email)
@@ -186,26 +246,93 @@ def register(body: RegisterBody):
         if cur.fetchone():
             raise HTTPException(status_code=400, detail="El usuario o email ya existe")
 
-        hashed = hash_password(body.contrasena)   # [HASH] bcrypt
+        cur.execute(
+            "SELECT email FROM pending_registration WHERE username = %s LIMIT 1",
+            (body.username,)
+        )
+        pending_username = cur.fetchone()
+        if pending_username and pending_username["email"] != body.email:
+            raise HTTPException(status_code=400, detail="Ese nombre de usuario está pendiente de verificación")
+
+        cur.execute(
+            "SELECT created_at FROM pending_registration WHERE email = %s LIMIT 1",
+            (body.email,)
+        )
+        pending_email = cur.fetchone()
+        if pending_email and not _is_expired(pending_email["created_at"] + timedelta(minutes=1)):
+            raise HTTPException(status_code=429, detail="Espera un minuto antes de solicitar otro código")
+
+        cur.execute("DELETE FROM pending_registration WHERE email = %s", (body.email,))
+        cur.execute(
+            """INSERT INTO pending_registration
+               (nombre, username, email, telefono, contrasena_hash, code_hash, expires_at)
+               VALUES (%s, %s, %s, %s, %s, %s, %s)""",
+            (
+                body.nombre, body.username, body.email, body.telefono,
+                hash_password(body.contrasena), hash_one_time_secret(verification_code), expires_at,
+            )
+        )
+
+    if not send_codigo_verificacion(body.email, body.nombre, verification_code):
+        logger.error("No se pudo enviar el código de verificación a %s", body.email)
+        raise HTTPException(status_code=503, detail="No se pudo enviar el código. Intenta nuevamente más tarde.")
+
+    return {
+        "ok": True,
+        "email": body.email,
+        "mensaje": "Enviamos un código de verificación a tu correo.",
+    }
+
+
+@router.post("/verify-registration")
+def verify_registration(body: VerifyRegistrationBody):
+    """Activa la cuenta únicamente si el código de correo es válido y vigente."""
+    with get_db() as conn:
+        cur = conn.cursor()
+        _ensure_pending_registration_table(cur)
+        cur.execute("SELECT * FROM pending_registration WHERE email = %s LIMIT 1", (body.email,))
+        pending = cur.fetchone()
+
+        if not pending or _is_expired(pending["expires_at"]):
+            if pending:
+                cur.execute("DELETE FROM pending_registration WHERE id = %s", (pending["id"],))
+            raise HTTPException(status_code=400, detail="Código inválido o expirado. Solicita uno nuevo.")
+
+        if pending["attempts"] >= EMAIL_CODE_MAX_ATTEMPTS:
+            cur.execute("DELETE FROM pending_registration WHERE id = %s", (pending["id"],))
+            raise HTTPException(status_code=400, detail="Código inválido o expirado. Solicita uno nuevo.")
+
+        if not verify_one_time_secret(body.codigo, pending["code_hash"]):
+            cur.execute(
+                "UPDATE pending_registration SET attempts = attempts + 1 WHERE id = %s",
+                (pending["id"],)
+            )
+            raise HTTPException(status_code=400, detail="Código inválido o expirado. Solicita uno nuevo.")
+
+        cur.execute(
+            "SELECT id_usuario FROM usuario WHERE username = %s OR email = %s LIMIT 1",
+            (pending["username"], pending["email"])
+        )
+        if cur.fetchone():
+            cur.execute("DELETE FROM pending_registration WHERE id = %s", (pending["id"],))
+            raise HTTPException(status_code=400, detail="El usuario o email ya existe")
 
         cur.execute(
             """INSERT INTO usuario (nombre, username, email, telefono, contrasena)
                VALUES (%s, %s, %s, %s, %s) RETURNING id_usuario""",
-            (body.nombre, body.username, body.email, body.telefono, hashed)
+            (pending["nombre"], pending["username"], pending["email"], pending["telefono"], pending["contrasena_hash"])
         )
         new_id = cur.fetchone()["id_usuario"]
-
         cur.execute("SELECT * FROM usuario WHERE id_usuario = %s", (new_id,))
         row = cur.fetchone()
-
-    # Correo de bienvenida (no bloqueante si falla)
-    send_bienvenida(row["email"], row["nombre"])
+        cur.execute("DELETE FROM pending_registration WHERE id = %s", (pending["id"],))
 
     token = create_token({
-        "sub":    row["id_usuario"],
-        "role":   "cliente",
+        "sub": row["id_usuario"],
+        "role": "cliente",
         "nombre": row["nombre"],
     })
+    send_bienvenida(row["email"], row["nombre"])
     return _user_response(row, token)
 
 
@@ -270,6 +397,12 @@ def forgot_password(body: ForgotBody):
     Siempre responde 200 para no revelar si el email existe o no
     (previene enumeración de usuarios).
     """
+    if not email_is_configured():
+        raise HTTPException(
+            status_code=503,
+            detail="El envío de correos no está configurado. Configura SMTP antes de recuperar contraseñas."
+        )
+
     with get_db() as conn:
         cur = conn.cursor()
         _ensure_password_reset_table(cur)
@@ -280,7 +413,7 @@ def forgot_password(body: ForgotBody):
         row = cur.fetchone()
 
         if row:
-            # Token aleatorio de 48 bytes (URL-safe)
+            # Token aleatorio de 48 bytes. Solo su HMAC queda en la base de datos.
             reset_token = secrets.token_urlsafe(48)
             expires_at  = datetime.now(timezone.utc) + timedelta(hours=1)
 
@@ -291,9 +424,10 @@ def forgot_password(body: ForgotBody):
             cur.execute(
                 """INSERT INTO password_reset_tokens (id_usuario, token, expires_at, used)
                    VALUES (%s, %s, %s, FALSE)""",
-                (row["id_usuario"], reset_token, expires_at.strftime("%Y-%m-%d %H:%M:%S"))
+                (row["id_usuario"], hash_one_time_secret(reset_token), expires_at)
             )
-            send_recuperacion_contrasena(row["email"], row["nombre"], reset_token)
+            if not send_recuperacion_contrasena(row["email"], row["nombre"], reset_token):
+                logger.error("No se pudo enviar el enlace de recuperación a %s", row["email"])
 
     return {"ok": True, "mensaje": "Si el correo existe, recibirás instrucciones en breve."}
 
@@ -310,7 +444,7 @@ def reset_password(body: ResetBody):
             """SELECT t.id, t.id_usuario, t.expires_at, t.used
                FROM password_reset_tokens t
                WHERE t.token = %s LIMIT 1""",
-            (body.token,)
+            (hash_one_time_secret(body.token),)
         )
         record = cur.fetchone()
 
@@ -320,8 +454,7 @@ def reset_password(body: ResetBody):
         if record["used"]:
             raise HTTPException(status_code=400, detail="Este enlace ya fue utilizado")
 
-        # Comparar fechas timezone-naive (MySQL devuelve naive)
-        if datetime.now() > record["expires_at"]:
+        if _is_expired(record["expires_at"]):
             raise HTTPException(status_code=400, detail="El enlace ha expirado")
 
         new_hash = hash_password(body.contrasena)
