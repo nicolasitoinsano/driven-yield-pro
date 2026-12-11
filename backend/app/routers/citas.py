@@ -72,7 +72,7 @@ class EstadoBody(BaseModel):
 # ── Helpers ───────────────────────────────────────────────────────────────────
 
 def _format_hora(value) -> str:
-    """[CIT-7] Convierte timedelta de MySQL → 'HH:MM'."""
+    """Convierte valores de hora de la base de datos a un formato ``HH:MM``."""
     if value is None:
         return ""
     if isinstance(value, dt.timedelta):
@@ -80,6 +80,8 @@ def _format_hora(value) -> str:
         h, rem = divmod(total, 3600)
         m, _   = divmod(rem, 60)
         return f"{h:02d}:{m:02d}"
+    if isinstance(value, dt.time):
+        return value.strftime("%H:%M")
     return str(value)
 
 
@@ -96,7 +98,7 @@ def _resolve_or_create_vehiculo(conn, uid: int, body: CitaBody) -> int:
     cur = conn.cursor()
 
     # [CIT-1] Fallbacks seguros para marca y modelo
-    marca  = (body.marca  or body.vehiculo.split(" ")[0] if body.vehiculo else "").strip() or "Desconocido"
+    marca  = (body.marca or (body.vehiculo.split(" ")[0] if body.vehiculo else "")).strip() or "Desconocido"
     modelo = (body.modelo or (" ".join(body.vehiculo.split(" ")[1:]) if body.vehiculo else "")).strip() or "N/A"
     placa  = body.placa.upper().strip() if body.placa else ""
 
@@ -166,8 +168,8 @@ def _seleccionar_mecanico_automatico(conn, categoria: str):
             """SELECT id_mecanico FROM mecanico
                WHERE disponible = 1
                  AND especialidad IS NOT NULL
-                 AND (especialidad LIKE %s OR %s LIKE CONCAT('%%', especialidad, '%%'))
-               ORDER BY RAND() LIMIT 1""",
+                 AND (especialidad ILIKE %s OR %s ILIKE ('%%' || especialidad || '%%'))
+               ORDER BY RANDOM() LIMIT 1""",
             (f"%{categoria}%", categoria)
         )
         mec = cur.fetchone()
