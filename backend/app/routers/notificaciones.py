@@ -28,6 +28,10 @@ def _ensure_tabla(cur) -> None:
             created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
         )
     """)
+    # La tabla podía existir desde versiones anteriores sin este campo. CREATE
+    # TABLE IF NOT EXISTS no actualiza su estructura, por lo que aseguramos la
+    # columna de forma aditiva y segura antes de consultarla o insertar datos.
+    cur.execute("ALTER TABLE notificacion ADD COLUMN IF NOT EXISTS id_referencia INT")
     cur.execute("""
         CREATE INDEX IF NOT EXISTS idx_notificacion_usuario
         ON notificacion(id_usuario, leida)
